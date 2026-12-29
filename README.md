@@ -32,6 +32,17 @@ comments, reports, tenants, backups, passwords - typed D interfaces in `presenta
 
 ---
 
+## Cockpit shortcuts
+
+GET `/apps/services` opens service product groups in the service catalogue.
+GET `/apps/itil` opens all IT processes across frameworks without an ITIL filter.
+Both paths accept a trailing slash and redirect to fixed cockpit URLs.
+The AppRouter requires the Display scope. The cockpit applies its normal access checks.
+
+From `backend`, run `dub build -c headless --compiler=ldc2` followed by
+`python3 tests/entry_links.py` to check the route configuration and exercise
+anonymous and authenticated requests against a disposable local server.
+
 ## 1. Domain model (meta model)
 
 | Element | Key attributes | Relations |

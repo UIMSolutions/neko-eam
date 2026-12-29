@@ -71,6 +71,12 @@ URLRouter buildRouter(AppConfig cfg, IEamPlatform platform, Authenticator auth) 
 	registerRestApis(router, uc, auth, platform);
 	new WebCockpit(uc).register(router);
 
+	// Bookmarks only. The canonical /web routes retain tenant and permission checks.
+	foreach (suffix; ["", "/"]) {
+		router.get("/apps/services" ~ suffix, staticRedirect("/web/sets/ServiceProductGroups"));
+		router.get("/apps/itil" ~ suffix, staticRedirect("/web/sets/ITProcesses"));
+	}
+
 	if (exists(cfg.frontendPath)) {
 		router.get("/", staticRedirect("/index.html"));
 		if (auth.local) // signed out: straight to the login view instead of an app without data
