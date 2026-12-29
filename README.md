@@ -36,12 +36,20 @@ comments, reports, tenants, backups, passwords - typed D interfaces in `presenta
 
 GET `/apps/services` opens service product groups in the service catalogue.
 GET `/apps/itil` opens all IT processes across frameworks without an ITIL filter.
-Both paths accept a trailing slash and redirect to fixed cockpit URLs.
+GET `/apps/iso27001` opens `/web/iso27001`, also linked from **Security Controls**.
+The server selects only controls with framework `ISO27001` from the current
+caller's authorized tenant list. Names, references and query parameters do
+not determine membership. The **All security controls and exports** link
+returns to the full view where CSV, Excel and OData cover every framework
+visible to that caller. This overview does not assess or certify compliance.
+
+All three shortcuts accept a trailing slash and redirect to fixed cockpit URLs.
 The AppRouter requires the Display scope. The cockpit applies its normal access checks.
 
 From `backend`, run `dub build -c headless --compiler=ldc2` followed by
 `python3 tests/entry_links.py` to check the route configuration and exercise
 anonymous and authenticated requests against a disposable local server.
+The test covers mixed frameworks, two tenants, and a user without read access.
 
 ## 1. Domain model (meta model)
 
