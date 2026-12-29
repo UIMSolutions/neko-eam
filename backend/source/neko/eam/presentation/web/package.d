@@ -15,6 +15,7 @@ struct WebTable {
 	string title;
 	string[] headers;
 	string[][] rows;
+	bool isoOnly;
 }
 
 struct NavItem {
@@ -32,6 +33,7 @@ class WebCockpit {
 		router.get("/web", &dashboard);
 		router.get("/web/", &dashboard);
 		router.get("/web/sets/:set", &setPage);
+		router.get("/web/iso27001", &isoPage);
 	}
 
 	void dashboard(HTTPServerRequest req, HTTPServerResponse res) {
@@ -43,6 +45,17 @@ class WebCockpit {
 		auto nav = navigation();
 		string title = "Dashboard";
 		res.render!("dashboard.dt", title, nav, report, coverage);
+	}
+
+	void isoPage(HTTPServerRequest req, HTTPServerResponse res) {
+		static foreach (S; EamDtoSets) {
+			static if (S.setName == "SecurityControls") {
+				auto table = buildTable!(S, true)();
+				auto nav = navigation();
+				string title = "ISO 27001 · Security Controls";
+				res.render!("elements.dt", title, nav, table);
+			}
+		}
 	}
 
 	void setPage(HTTPServerRequest req, HTTPServerResponse res) {
@@ -69,8 +82,10 @@ class WebCockpit {
 		return items;
 	}
 
-	private WebTable buildTable(alias S)() {
+	private WebTable buildTable(alias S, bool isoOnly = false)() {
+		static assert(!isoOnly || S.setName == "SecurityControls");
 		WebTable t;
+		t.isoOnly = isoOnly;
 		t.setName = S.setName;
 		t.title = S.label;
 		// id + list columns keep wide sets (e.g. Products with ~80 fields) readable
@@ -81,6 +96,9 @@ class WebCockpit {
 		try items = manage!S(callerUseCases(_uc)).list;
 		catch (AccessDeniedException e) throw new HTTPStatusException(HTTPStatus.forbidden, e.msg);
 		foreach (dto; items) {
+			static if (isoOnly) {
+				if (dto.framework != "ISO27001") continue;
+			}
 			auto values = toStringValues(dto);
 			string[] row;
 			foreach (n; names) row ~= values[n];

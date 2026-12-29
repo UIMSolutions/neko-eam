@@ -3,12 +3,20 @@ extends layout
 block content
 	.card.bg-base-100.shadow
 		.card-body.overflow-x-auto
-			p.text-sm.opacity-70 #{table.rows.length} elements · OData:
-				a.link(href="/odata/v4/eam/#{table.setName}") /odata/v4/eam/#{table.setName}
-				|  · Export:
-				a.link(href="/api/v1/transfer/#{table.setName}?format=xlsx") Excel
-				|  ·
-				a.link(href="/api/v1/transfer/#{table.setName}?format=csv") CSV
+			- if (table.isoOnly)
+				p.text-sm.opacity-70 #{table.rows.length} controls · Framework: ISO 27001
+				a.link(href="/web/sets/SecurityControls") All security controls and exports
+				- if (!table.rows.length)
+					p No ISO 27001 controls found in this tenant.
+			- else
+				- if (table.setName == "SecurityControls")
+					a.link(href="/web/iso27001") Show ISO 27001 controls
+				p.text-sm.opacity-70 #{table.rows.length} elements · OData:
+					a.link(href="/odata/v4/eam/#{table.setName}") /odata/v4/eam/#{table.setName}
+					|  · Export:
+					a.link(href="/api/v1/transfer/#{table.setName}?format=xlsx") Excel
+					|  ·
+					a.link(href="/api/v1/transfer/#{table.setName}?format=csv") CSV
 			table.table.table-zebra.table-xs
 				thead
 					tr

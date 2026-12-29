@@ -75,6 +75,7 @@ URLRouter buildRouter(AppConfig cfg, IEamPlatform platform, Authenticator auth) 
 	foreach (suffix; ["", "/"]) {
 		router.get("/apps/services" ~ suffix, staticRedirect("/web/sets/ServiceProductGroups"));
 		router.get("/apps/itil" ~ suffix, staticRedirect("/web/sets/ITProcesses"));
+		router.get("/apps/iso27001" ~ suffix, staticRedirect("/web/iso27001"));
 	}
 
 	if (exists(cfg.frontendPath)) {
